@@ -8,6 +8,7 @@ const multer = require('multer');
 const path = require('path');
 const { error } = require('console');
 const Salary = require('./model/Salary');
+const Suplier = require('./model/Suplier');
 
 
 
@@ -301,6 +302,34 @@ const getSalary = async (req,res) => {
     }
 }
 
+
+// Controller
+const addSuplier = async (req, res) => {
+  try {
+    const { sup_name, sup_Email, subject, description } = req.body;
+
+    const newSup = new Suplier({
+      sup_name: sup_name,
+      sup_Email: sup_Email,
+      subject: subject,
+      description: description
+    });
+
+    await newSup.save();
+
+    return res
+      .status(200)
+      .json({ success: true, suplier: newSup });
+  } catch (error) {
+    console.error(error);
+    return res
+      .status(500)
+      .json({ success: false, error: "add suplier server error" });
+  }
+};
+
+
+exports.addSuplier = addSuplier
 exports.upload = upload.single('image');
 exports.addEmployee = addEmployee;
 exports.deleteDepartment = deleteDepartment;

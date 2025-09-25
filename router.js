@@ -3,9 +3,6 @@ const router = express.Router();
 const controller = require('./controller');
 const verifyUser = require('./middleware');
 
-
-
-
 router.post('/admin', controller.adminRegister)
 router.post('/adlogin', controller.adminLogin)
 router.get('/verify', verifyUser, controller.verify);

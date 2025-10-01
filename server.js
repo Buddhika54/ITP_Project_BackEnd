@@ -12,6 +12,10 @@ const supRouter = require('./Supplier/supRouter')
 const memRouter = require('./Member/memRouter')
 const contactRouter = require('./Contact/contactRouter')
 const inquiryRouter = require('./Inquiry/inquiryRouter')
+const leaveRouter = require('./routes/leave')
+const settingRouter = require('./routes/setting')
+const adminDashRouter = require('./routes/adminDashboard')
+const attendanceRouter = require('./routes/attendance')
 
 const inventoryRoutes = require('./routes/inventory');
 const supplierRoutes = require('./routes/suppliers');
@@ -100,3 +104,7 @@ app.use('/api/Suplier',supRouter);
 app.use('/api/Member',memRouter);
 app.use('/api/contact',contactRouter)
 app.use('/api/inquiry',inquiryRouter)
+app.use('/api/leave', leaveRouter)
+app.use('/api/setting',settingRouter)
+app.use('/api/dashboard',adminDashRouter)
+app.use('/api/attendance',attendanceRouter)

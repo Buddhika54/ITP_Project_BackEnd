@@ -41,7 +41,24 @@ const adminLogin = async (req, res, next) => {
             return res.status(404).json({success: false, error: "User Not Found"})
         }
 
-        const isMatch = await bcrypt.compare(password, admin.password)
+        // If the stored password looks like a bcrypt hash, use bcrypt.compare
+        let isMatch = false;
+        const looksHashed = typeof admin.password === 'string' && admin.password.startsWith('$2');
+        if (looksHashed) {
+            isMatch = await bcrypt.compare(password, admin.password);
+        } else {
+            // Backward compatibility: compare plaintext (legacy data), then upgrade to hashed
+            if (password === admin.password) {
+                isMatch = true;
+                try {
+                    const newHash = await bcrypt.hash(password, 10);
+                    admin.password = newHash;
+                    await admin.save();
+                } catch (e) {
+                    console.log('Password rehash failed for user', admin._id, e.message)
+                }
+            }
+        }
         if(!isMatch){
             return res.status(404).json({success: false, error: "Wrong Password"})
         }
@@ -158,12 +175,13 @@ const addEmployee = async (req, res) => {
             return res.status(400).json({success: false, error: "User already registerd in employee"})
         }
 
-        //const hashPassword = await bcrypt.hash(password, 10)
+        // Ensure password is hashed before saving user account
+        const hashPassword = await bcrypt.hash(password, 10)
 
         const newUser = new Admin({
             name,
             email,
-            password,
+            password: hashPassword,
             role,
             profileImage: req.file ? req.file.filename : ""
         })
@@ -193,7 +211,6 @@ const addEmployee = async (req, res) => {
 
 const getEmployee = async (req, res) =>{
     try {
-        
         const employees = await Employee.find().populate('userId', {password: 0}).populate('department')
         return res.status(200).json({success: true, employees})
     } catch (error) {
@@ -204,8 +221,11 @@ const getEmployee = async (req, res) =>{
 const getEmployees = async (req, res) =>{
     const {id} = req.params;
     try {
-
-        const employee = await Employee.findById({_id: id}).populate('userId').populate('department')
+        let employee;
+        employee = await Employee.findById({_id: id}).populate('userId').populate('department')
+        if(!employee){
+            employee = await Employee.findOne({userId: id}).populate('userId', {password: 0}).populate('department')
+        }
         return res.status(200).json({success: true, employee})
     } catch (error) {
         return res.status(500).json({success: false, error: "get employee server error"})
@@ -293,8 +313,14 @@ const addSalary = async (req, res) => {
 
 const getSalary = async (req,res) => {
     try {
-        const {id} = req.params;
-        const salary = await Salary.find({employeeId: id}).populate('employeeId', 'employeeId')
+        const {id, role} = req.params;
+        let salary
+        if(role === "admin"){
+            salary = await Salary.find({employeeId: id}).populate('employeeId', 'employeeId')
+        }else{
+            const employee = await Employee.findOne({userId: id})
+            salary = await Salary.find({employeeId: employee._id}).populate('employeeId', 'employeeId')
+        }
         return res.status(200).json({success: true, salary})
 
     } catch (error) {

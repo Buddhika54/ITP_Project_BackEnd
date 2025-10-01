@@ -7,5 +7,5 @@ empRouter.get('/:id',  verifyUser, controller.getEmployees)
 empRouter.put('/:id',  verifyUser, controller.updateEmployee)
 empRouter.get('/department/:id', verifyUser, controller.fetchEmployeeByDepId)
 empRouter.post('/addSalary', verifyUser, controller.addSalary)
-empRouter.get('/salary/:id', verifyUser, controller.getSalary)
+empRouter.get('/salary/:id/:role', verifyUser, controller.getSalary)
 module.exports = empRouter;
